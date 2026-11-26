@@ -10,6 +10,11 @@
   html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e8eaed}
   #map{position:absolute;top:0;bottom:0;left:0;right:420px}
   #panel{position:absolute;top:0;bottom:0;right:0;width:420px;overflow-y:auto;background:#171a21;padding:18px 20px;box-sizing:border-box;border-left:1px solid #262b36}
+  @media (max-width:760px){
+    html,body{height:auto}
+    #map{position:relative;right:auto;top:auto;bottom:auto;width:100%;height:66vh}
+    #panel{position:relative;width:100%;height:auto;border-left:none;border-top:1px solid #262b36}
+  }
   h1{font-size:17px;margin:0 0 2px}
   .sub{font-size:12px;color:#8b93a3;margin-bottom:14px}
   .leg{border-left:2px solid #2f6fed;padding:2px 0 10px 12px;margin-left:4px;position:relative}
