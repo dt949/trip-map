@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Dylan — Southeast Asia Trip Map</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e8eaed}
+  #map{position:absolute;top:0;bottom:0;left:0;right:420px}
+  #panel{position:absolute;top:0;bottom:0;right:0;width:420px;overflow-y:auto;background:#171a21;padding:18px 20px;box-sizing:border-box;border-left:1px solid #262b36}
+  h1{font-size:17px;margin:0 0 2px}
+  .sub{font-size:12px;color:#8b93a3;margin-bottom:14px}
+  .leg{border-left:2px solid #2f6fed;padding:2px 0 10px 12px;margin-left:4px;position:relative}
+  .leg:before{content:'';position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:#2f6fed}
+  .place{font-weight:600;font-size:13px}
+  .dates{font-size:12px;color:#9fb0c8}
+  .note{font-size:11.5px;color:#7c8698;margin-top:2px;line-height:1.35}
+  .air{color:#f0a722;font-weight:600}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="panel">
+  <h1>Southeast Asia</h1>
+  <div class="sub">26 Nov 2026 → 5 Jan 2027 &nbsp;·&nbsp; 9 stops</div>
+  <div id="legs"></div>
+</div>
+<script>
+const stops = [
+ {n:1, name:"Da Nang, Vietnam", lat:16.0544, lon:108.2022, dates:"until 29 Nov", note:"Hilton Da Nang, riverside"},
+ {n:2, name:"Siem Reap, Cambodia", lat:13.3633, lon:103.8560, dates:"29 Nov – 4 Dec · 5 nights", note:"Golden Temple 1 night, then Angkor Village (SLH)"},
+ {n:3, name:"Don Sak, Thailand", lat:9.3167, lon:99.6833, dates:"4 – 5 Dec · 1 night", note:"Land URT 15:25, ferry next morning"},
+ {n:4, name:"Koh Tao, Thailand", lat:10.0956, lon:99.8360, dates:"5 – 10 Dec · 5 nights", note:"MAR24 Chalok Baan Kao · Master Divers 6 & 8 Dec"},
+ {n:5, name:"Koh Samui, Thailand", lat:9.4667, lon:99.9333, dates:"10 – 15 Dec · 5 nights", note:"Conrad Koh Samui, Taling Ngam"},
+ {n:6, name:"Chiang Mai, Thailand", lat:18.7883, lon:98.9853, dates:"15 – 21 Dec · 6 nights", note:"Thapae Gate Lodge, old city"},
+ {n:7, name:"Krabi / Ao Nang, Thailand", lat:8.0333, lon:98.8333, dates:"21 – 31 Dec · 10 nights", note:"Fairfield by Marriott (provisional) · diving 22 & 24"},
+ {n:8, name:"Bangkok, Thailand", lat:13.7563, lon:100.5018, dates:"31 Dec – 5 Jan · 5 nights", note:"Hilton Garden Inn Riverside · NYE"},
+ {n:9, name:"Philadelphia, USA", lat:39.9526, lon:-75.1652, dates:"arrive 5 Jan 14:50", note:"QR 829 + QR 727 via Doha"}
+];
+
+const legs = [
+ {pts:[[16.0544,108.2022],[10.75,106.6667],[13.3633,103.8560]], label:"29 Nov · VN 127 + VN 813"},
+ {pts:[[13.3633,103.8560],[13.9126,100.6067],[9.3167,99.6833]], label:"4 Dec · FD 617 + FD 3231"},
+ {pts:[[9.3167,99.6833],[10.0956,99.8360]], label:"5 Dec · ferry 11:00"},
+ {pts:[[10.0956,99.8360],[9.4667,99.9333]], label:"10 Dec · ferry 09:30"},
+ {pts:[[9.4667,99.9333],[18.7883,98.9853]], label:"15 Dec · PG 241"},
+ {pts:[[18.7883,98.9853],[13.9126,100.6067],[8.0333,98.8333]], label:"21 Dec · SL 519 + SL 808"},
+ {pts:[[8.0333,98.8333],[13.7563,100.5018]], label:"31 Dec · VZ 2341"},
+ {pts:[[13.7563,100.5018],[25.2854,51.5310],[39.9526,-75.1652]], label:"5 Jan · QR 829 + QR 727", dash:"8,8"}
+];
+
+const map = L.map('map', {zoomControl:true, scrollWheelZoom:true, center:[13.8,100.8], zoom:5, minZoom:3, worldCopyJump:true});
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+  attribution:'Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors', maxZoom:18
+}).addTo(map);
+
+legs.forEach(l => {
+  L.polyline(l.pts, {color:'#f0a722', weight:2.5, opacity:.85, dashArray:l.dash||null}).addTo(map)
+   .bindTooltip(l.label, {sticky:true});
+});
+
+stops.forEach(s => {
+  const icon = L.divIcon({
+    className:'',
+    html:`<div style="background:#2f6fed;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 13px -apple-system,sans-serif;border:2px solid #0f1115;box-shadow:0 0 0 1px #2f6fed">${s.n}</div>`,
+    iconSize:[26,26], iconAnchor:[13,13]
+  });
+  L.marker([s.lat,s.lon],{icon}).addTo(map)
+   .bindPopup(`<b>${s.n}. ${s.name}</b><br/>${s.dates}<br/><span style="color:#666">${s.note}</span>`);
+});
+
+map.invalidateSize();
+
+document.getElementById('legs').innerHTML = stops.map(s=>`
+  <div class="leg">
+    <div class="place">${s.n}. ${s.name}</div>
+    <div class="dates">${s.dates}</div>
+    <div class="note">${s.note}</div>
+  </div>`).join('');
+</script>
+</body>
+</html>
